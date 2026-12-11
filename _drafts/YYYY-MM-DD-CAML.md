@@ -41,12 +41,22 @@ Great - now I have 500k asset descriptions, none of which have been classified. 
 ## Classification
 When looking at the classification problem, we now had 35,540 labelled descriptions as our training set, spread across 5 categories (Main pool, special rate, SBA, Revenue and non-qualifying), with 539,177+ unlabelled descriptions available for testing later. Each of the assets also had its seed category - these are not typically present in real world scenarios (or at least never that specific) and so this part of the data was excluded from the training and testing. 
 
+For training, we used 80% of the labelled data, with the remaining 20% used for testing. The 80% was formed based on 80% of each of the outcome classification - e.g. of the 740 asset descriptions labelled as "non-qualifying" 592 went into the training set, and 148 were retained for testing. 
+
 ### TF-IDF
 For each asset, the TF-IDF model looks at:
 - The frequency of a given word across the whole training set - the more frequent the word, the lower its weight as it is considered more generic and therefore carries less value to the prediction outcome
 - The frequency of a given word across an individual description - the more it is used the more important.
 
 Intuitively this can make sense in certain scenarios where a data set is perhaps less information dense, however with a fixed asset listing there are rarely filler words (such as the, and, etc that you may see in written prose) with each word typically there with a degree of importance. Similarly words are unlikely to be repeated within a given description. Words such as "replacement" or "repair" which are likely to be key to determining that an item would qualify for relief as a "revenue" item - they are common English words and therefore likely to be repeated a lot within a dataset, diluting their weight by popularity in the training set, and are unlikely to appear multiple times in a description. 
+
+The weights produced by the TF-IDF model were then used in further analyses.
+
+### Naive Bayes
+Using the weight provided from the TF-IDF model, the Naive Bayes model predicts how likely a given description is to fall into a given category, based on the frequency of each of the component words occurring in descriptions matched to that category in the training set. E.g. if "replacement" turned up in 80% of asset descriptions classified as revenue, and "roof" turned up in 20% of revenue asset descriptions, the probability of "replacement roof" being revenue would be 0.16 (0.8*0.2). This calculation would then be performed for each of the other categories and the resulting calculation that gave the highest probability would be the most likely classification.   
+
+### Logistic regression
+
 
 ## Risks in the data
 Within the data, and capital allowances more generally, for most businesses a lot of their spend is "plant and machinery" that would all fall into the same category of "main pool"- think of things like computers, production line and packaging machinery, vans and trucks etc. This means that there's a good chance that if the model guessed "main pool" all the time, it would probably have a good accuracy rate. 
